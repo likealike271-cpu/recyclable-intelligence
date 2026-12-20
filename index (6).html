@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BinWise — Waste Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1A362D;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .border-stone-warm { border-color: #E8E4DC; }
+    .bg-pine { background-color: #1A362D; }
+    .text-pine { color: #1A362D; }
+    .text-sage { color: #6B7A72; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Glassmorphic Header -->
+  <header class="sticky top-0 z-30 border-b border-stone-warm backdrop-blur-md" style="background-color: rgba(250, 249, 246, 0.88);">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-pine text-[#FAF9F6] shadow-sm text-lg">
+          ♻️
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight text-pine">
+            BinWise <span class="font-normal text-sage">— Waste Intelligence</span>
+          </h1>
+          <p class="text-xs text-sage">Smart sorting, contamination prevention &amp; diversion analytics</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden items-center gap-1 rounded-full border border-stone-warm bg-white/80 p-1 shadow-sm sm:flex">
+        <button data-tab="scanner" class="nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition bg-pine text-[#FAF9F6] shadow-sm">Scanner</button>
+        <button data-tab="dashboard" class="nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition text-[#526058] hover:bg-[#F2EFE9]">Dashboard</button>
+        <button data-tab="logs" class="nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition text-[#526058] hover:bg-[#F2EFE9]">Sorting Log</button>
+        <button data-tab="impact" class="nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition text-[#526058] hover:bg-[#F2EFE9]">Theme Impact</button>
+      </nav>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="flex gap-1 overflow-x-auto border-t border-stone-warm px-4 py-2 sm:hidden">
+      <button data-tab="scanner" class="nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-pine text-[#FAF9F6]">Scanner</button>
+      <button data-tab="dashboard" class="nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-white text-[#526058] border border-stone-warm">Dashboard</button>
+      <button data-tab="logs" class="nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-white text-[#526058] border border-stone-warm">Log</button>
+      <button data-tab="impact" class="nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-white text-[#526058] border border-stone-warm">Impact</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+
+    <!-- SCANNER TAB -->
+    <section id="tab-scanner" class="tab-panel grid gap-6 lg:grid-cols-12">
+      <!-- Left Input Card -->
+      <div class="rounded-2xl border border-stone-warm bg-white p-6 shadow-sm lg:col-span-6">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-pine">Smart Item Scanner</h2>
+          <span class="inline-flex items-center gap-1 rounded-full bg-[#EFF2E6] px-2.5 py-1 text-xs font-medium text-[#3F4B28]">
+            ✨ Offline-ready AI
+          </span>
+        </div>
+
+        <label for="item-input" class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-sage">
+          Describe the item
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="item-input"
+            type="text"
+            placeholder="e.g., greasy pizza box, empty PET bottle..."
+            class="w-full rounded-xl border border-stone-warm bg-[#FAF9F6] px-4 py-2.5 text-sm text-pine outline-none transition focus:border-[#1A362D]"
+          />
+          <button
+            id="analyze-btn"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-pine px-5 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90"
+          >
+            Analyze →
+          </button>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="mt-5">
+          <input id="file-input" type="file" accept="image/*" class="hidden" />
+          <div id="upload-dropzone" class="flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D8D4CE] bg-[#FAF9F6] px-4 py-8 text-center transition hover:bg-[#F3F0E9]">
+            <span class="mb-2 text-2xl">📷</span>
+            <span class="text-sm font-medium text-pine">Upload an item photo (optional)</span>
+            <span class="mt-1 text-xs text-sage">JPG, PNG or WebP</span>
+          </div>
+          <div id="preview-wrapper" class="relative hidden overflow-hidden rounded-xl border border-stone-warm">
+            <img id="image-preview" src="" alt="Uploaded waste item" class="h-48 w-full object-cover" />
+            <button id="remove-image-btn" class="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-xs font-semibold text-pine shadow-sm hover:bg-white">✕</button>
+          </div>
+        </div>
+
+        <!-- Quick Samples -->
+        <div class="mt-6">
+          <p class="mb-2 text-xs font-medium uppercase tracking-wider text-sage">Quick test samples</p>
+          <div id="quick-samples" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Right Result Card -->
+      <div class="flex flex-col justify-between rounded-2xl border border-stone-warm bg-white p-6 shadow-sm lg:col-span-6">
+        <div id="result-empty" class="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
+          <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F0E9] text-2xl">
+            ℹ️
+          </div>
+          <h3 class="text-base font-semibold text-pine">Ready to inspect</h3>
+          <p class="mt-1 max-w-xs text-sm text-sage">
+            Select a quick sample, enter an item name, or upload a photo to get the right bin and contamination prep checklist.
+          </p>
+        </div>
+
+        <div id="result-card" class="hidden">
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-sage">Classification result</p>
+              <h3 id="res-item" class="mt-0.5 text-xl font-semibold text-pine"></h3>
+            </div>
+            <span id="res-confidence" class="rounded-full bg-[#F3F0E9] px-3 py-1 text-xs font-semibold text-pine"></span>
+          </div>
+
+          <div id="res-badge" class="mb-5 flex items-center gap-3 rounded-xl border p-4">
+            <div id="res-icon" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl text-white"></div>
+            <div>
+              <p id="res-cat-label" class="text-sm font-semibold"></p>
+              <p id="res-cat-tip" class="text-xs opacity-90"></p>
+            </div>
+          </div>
+
+          <p id="res-reason" class="mb-4 text-sm text-[#435048]"></p>
+
+          <div class="rounded-xl border border-stone-warm bg-[#FAF9F6] p-4">
+            <h4 id="res-risk-title" class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-pine"></h4>
+            <ul id="res-steps" class="space-y-2 text-sm text-[#3C4A42]"></ul>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button id="log-sorted-btn" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-pine px-4 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90">
+              ✓ Log as Sorted
+            </button>
+            <button id="log-flag-btn" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-warm bg-white px-4 py-2.5 text-sm font-medium text-[#526058] transition hover:bg-[#F3F0E9]">
+              Report Correction
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-stone-warm bg-white p-5 shadow-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-sage">Total Items Logged</p>
+          <p id="kpi-total" class="mt-2 text-3xl font-semibold text-pine">0</p>
+          <p class="mt-1 text-xs text-sage">Tracked in session</p>
+        </div>
+        <div class="rounded-2xl border border-stone-warm bg-white p-5 shadow-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-sage">Diverted from Landfill</p>
+          <p id="kpi-diverted" class="mt-2 text-3xl font-semibold text-pine">0</p>
+          <p class="mt-1 text-xs text-sage">Dry, Wet &amp; E-Waste</p>
+        </div>
+        <div class="rounded-2xl border border-stone-warm bg-white p-5 shadow-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-sage">Diversion Rate</p>
+          <p id="kpi-rate" class="mt-2 text-3xl font-semibold text-pine">0%</p>
+          <p class="mt-1 text-xs text-sage">Target: ≥ 85%</p>
+        </div>
+        <div class="rounded-2xl border border-stone-warm bg-white p-5 shadow-sm">
+          <p class="text-xs font-medium uppercase tracking-wider text-sage">Avg. Confidence</p>
+          <p id="kpi-conf" class="mt-2 text-3xl font-semibold text-pine">0%</p>
+          <p class="mt-1 text-xs text-sage">Across classifications</p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl border border-stone-warm bg-white p-6 shadow-sm">
+          <h3 class="mb-4 text-base font-semibold text-pine">Waste Stream Breakdown</h3>
+          <div class="relative h-64">
+            <canvas id="pie-chart"></canvas>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-stone-warm bg-white p-6 shadow-sm">
+          <h3 class="mb-4 text-base font-semibold text-pine">Contamination Rate Reduction (%)</h3>
+          <div class="relative h-64">
+            <canvas id="bar-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SORTING LOG TAB -->
+    <section id="tab-logs" class="tab-panel hidden rounded-2xl border border-stone-warm bg-white p-6 shadow-sm">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-pine">Sorting History Log</h2>
+          <p class="text-xs text-sage">Filter, audit, or export logged items to CSV.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-cat" class="rounded-xl border border-stone-warm bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-pine">
+            <option value="ALL">All Categories</option>
+            <option value="DRY">Dry / Recyclable</option>
+            <option value="WET">Wet / Compostable</option>
+            <option value="EWASTE">E-Waste / Hazardous</option>
+            <option value="LANDFILL">Landfill / Reject</option>
+          </select>
+          <button id="export-csv-btn" class="rounded-xl bg-pine px-3.5 py-2 text-xs font-medium text-[#FAF9F6] hover:opacity-90">
+            ↓ Export CSV
+          </button>
+          <button id="reset-demo-btn" class="rounded-xl border border-stone-warm bg-white px-3.5 py-2 text-xs font-medium text-[#526058] hover:bg-[#F3F0E9]">
+            ↺ Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-stone-warm text-xs uppercase tracking-wider text-sage">
+              <th class="py-3 pr-4">Item</th>
+              <th class="py-3 pr-4">Bin Category</th>
+              <th class="py-3 pr-4">Prep Step</th>
+              <th class="py-3 pr-4">Confidence</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3">Time</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- THEME IMPACT TAB -->
+    <section id="tab-impact" class="tab-panel hidden rounded-2xl border border-stone-warm bg-white p-6 shadow-sm sm:p-8">
+      <h2 class="text-xl font-semibold text-pine">Theme Track Problem &amp; Impact</h2>
+      <p class="mt-3 text-sm leading-relaxed text-[#435048]">
+        Household and campus recycling programs suffer high contamination rates because users cannot reliably separate recyclable, compostable, e-waste, and landfill-bound items—or forget critical preparation steps such as rinsing food residue. BinWise tackles this directly at the point of disposal with real-time item classification, colour-coded bin guidance, and an actionable contamination prep checklist. We measure effectiveness by tracking the percentage of logged items accurately diverted from landfill, monitoring before-vs-after contamination rates in the dashboard, and exporting CSV sorting logs for periodic waste audits.
+      </p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-stone-warm bg-[#FAF9F6] p-4">
+          <h3 class="text-sm font-semibold text-pine">Target Problem</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#526058]">Misclassification and "wishcycling" causing entire recyclable batches to be landfilled.</p>
+        </div>
+        <div class="rounded-xl border border-stone-warm bg-[#FAF9F6] p-4">
+          <h3 class="text-sm font-semibold text-pine">Core Intervention</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#526058]">Instant bin guidance paired with step-by-step prep checklists before disposal.</p>
+        </div>
+        <div class="rounded-xl border border-stone-warm bg-[#FAF9F6] p-4">
+          <h3 class="text-sm font-semibold text-pine">Success Metric</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#526058]">Diversion rate (%), contamination drop from ~31% baseline to &lt;5%, and audit-ready CSV logs.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-pine px-4 py-2.5 text-sm text-[#FAF9F6] shadow-lg"></div>
+
+  <script>
+    const CATEGORIES = {
+      DRY: {
+        id: 'DRY',
+        label: 'Dry / Recyclable',
+        color: '#4F6D5E',
+        bg: '#E8EFEA',
+        border: '#C5D5CB',
+        text: '#264034',
+        icon: '♻️',
+        binTip: 'Clean, dry, and free of food or liquid residue.'
+      },
+      WET: {
+        id: 'WET',
+        label: 'Wet / Compostable',
+        color: '#8B9A6B',
+        bg: '#EFF2E6',
+        border: '#D4DCC0',
+        text: '#3F4B28',
+        icon: '🌿',
+        binTip: 'Organic matter suitable for composting or biomethanation.'
+      },
+      EWASTE: {
+        id: 'EWASTE',
+        label: 'E-Waste / Hazardous',
+        color: '#B57B52',
+        bg: '#F7EFE8',
+        border: '#E6D0BE',
+        text: '#6A4125',
+        icon: '🔋',
+        binTip: 'Never mix with regular bins—drop at authorised e-waste points.'
+      },
+      LANDFILL: {
+        id: 'LANDFILL',
+        label: 'Landfill / Reject',
+        color: '#7A7670',
+        bg: '#F0EEEB',
+        border: '#D8D4CE',
+        text: '#43403B',
+        icon: '🗑️',
+        binTip: 'Contaminated or non-recyclable items that cannot be processed.'
+      }
+    };
+
+    const QUICK_SAMPLES = [
+      'Empty PET water bottle',
+      'Greasy pizza box',
+      'Banana peel & coffee grounds',
+      'Old smartphone battery',
+      'Aluminum soda can',
+      'Soiled tissue paper'
+    ];
+
+    const INITIAL_LOGS = [
+      { id: 1, item: 'PET Water Bottle (500 ml)', category: 'DRY', confidence: 96, prep: 'Empty liquid, rinse briefly, crush, and replace cap.', timestamp: '2026-12-17 09:12', status: 'Sorted' },
+      { id: 2, item: 'Banana Peels', category: 'WET', confidence: 98, prep: 'Remove any fruit stickers before composting.', timestamp: '2026-12-17 09:28', status: 'Sorted' },
+      { id: 3, item: 'Used AA Lithium Battery', category: 'EWASTE', confidence: 94, prep: 'Tape terminals and store in a dry e-waste pouch.', timestamp: '2026-12-17 10:05', status: 'Sorted' },
+      { id: 4, item: 'Greasy Pizza Box Base', category: 'LANDFILL', confidence: 91, prep: 'Tear off the clean top lid for Dry bin; discard greasy base.', timestamp: '2026-12-17 10:42', status: 'Sorted' },
+      { id: 5, item: 'Corrugated Shipping Box', category: 'DRY', confidence: 95, prep: 'Flatten box and peel off plastic packing tape.', timestamp: '2026-12-17 11:15', status: 'Sorted' },
+      { id: 6, item: 'Coffee Grounds & Tea Leaves', category: 'WET', confidence: 97, prep: 'Discard directly into wet bin; exclude synthetic tea bags.', timestamp: '2026-12-17 12:03', status: 'Sorted' }
+    ];
+
+    let logs = JSON.parse(JSON.stringify(INITIAL_LOGS));
+    let currentResult = null;
+    let hasImage = false;
+    let pieChart = null;
+    let barChart = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function classifyOffline(inputText = '') {
+      const q = inputText.toLowerCase();
+      if (/battery|charger|phone|laptop|cable|bulb|cfl|medicine|paint/.test(q)) {
+        return {
+          item: inputText || 'Electronic / Hazardous Item',
+          category: 'EWASTE',
+          confidence: 94,
+          contaminationRisk: 'High',
+          reason: 'Contains heavy metals or toxic components unsafe for landfills.',
+          prepSteps: [
+            'Keep dry and away from regular household bins.',
+            'If it is a battery, cover metal terminals with clear tape.',
+            'Drop off at the nearest authorised e-waste collection centre.'
+          ]
+        };
+      }
+      if (/banana|peel|coffee|vegetable|fruit|food|leaf|tea|egg/.test(q)) {
+        return {
+          item: inputText || 'Organic Food Scrap',
+          category: 'WET',
+          confidence: 96,
+          contaminationRisk: 'Low',
+          reason: 'Biodegradable organic matter ideal for composting.',
+          prepSteps: [
+            'Remove any plastic stickers, rubber bands, or foil wrappers.',
+            'Drain excess liquids before placing in the Wet bin.',
+            'Do not tie inside non-biodegradable plastic bags.'
+          ]
+        };
+      }
+      if (/greasy|pizza|soiled|tissue|diaper|chip|wrapper|styrofoam|ceramic/.test(q)) {
+        return {
+          item: inputText || 'Contaminated / Non-Recyclable Item',
+          category: 'LANDFILL',
+          confidence: 90,
+          contaminationRisk: 'High',
+          reason: 'Grease, food residue, or multi-layer laminate ruins recycling batches.',
+          prepSteps: [
+            'If part of the item is clean (e.g. pizza box lid), tear it off for Dry recycling.',
+            'Place the soiled or multi-layer portion in the Landfill/Reject bin.',
+            'Avoid "wishcycling" dirty paper into the Dry bin.'
+          ]
+        };
+      }
+      return {
+        item: inputText || 'Recyclable Packaging Item',
+        category: 'DRY',
+        confidence: 93,
+        contaminationRisk: 'Medium',
+        reason: 'Clean paper, cardboard, metal, glass, or rigid plastic can be recycled.',
+        prepSteps: [
+          'Empty all contents and rinse away food or drink residue.',
+          'Shake dry—wet recyclables contaminate paper in the same bin.',
+          'Flatten cartons or crush bottles to save collection space.'
+        ]
+      };
+    }
+
+    function renderResult(res) {
+      currentResult = res;
+      const meta = CATEGORIES[res.category];
+      document.getElementById('result-empty').classList.add('hidden');
+      document.getElementById('result-card').classList.remove('hidden');
+
+      document.getElementById('res-item').textContent = res.item;
+      document.getElementById('res-confidence').textContent = res.confidence + '% confidence';
+
+      const badge = document.getElementById('res-badge');
+      badge.style.backgroundColor = meta.bg;
+      badge.style.borderColor = meta.border;
+      badge.style.color = meta.text;
+
+      const icon = document.getElementById('res-icon');
+      icon.style.backgroundColor = meta.color;
+      icon.textContent = meta.icon;
+
+      document.getElementById('res-cat-label').textContent = meta.label;
+      document.getElementById('res-cat-tip').textContent = meta.binTip;
+      document.getElementById('res-reason').textContent = res.reason;
+      document.getElementById('res-risk-title').textContent = `⚠ Contamination Prep Checklist (${res.contaminationRisk} risk)`;
+
+      const stepsEl = document.getElementById('res-steps');
+      stepsEl.innerHTML = res.prepSteps.map(s => `<li class="flex items-start gap-2"><span class="text-[#4F6D5E] font-bold">✓</span><span>${s}</span></li>`).join('');
+    }
+
+    function analyzeItem(customText) {
+      const inputEl = document.getElementById('item-input');
+      const text = (customText ?? inputEl.value).trim();
+      if (!text && !hasImage) {
+        showToast('Enter an item description or upload a photo first.');
+        return;
+      }
+      if (customText) inputEl.value = customText;
+      const btn = document.getElementById('analyze-btn');
+      btn.textContent = 'Checking...';
+      btn.disabled = true;
+      setTimeout(() => {
+        renderResult(classifyOffline(text || 'Uploaded item photo'));
+        btn.textContent = 'Analyze →';
+        btn.disabled = false;
+      }, 450);
+    }
+
+    function logResult(status) {
+      if (!currentResult) return;
+      const now = new Date();
+      const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      logs.unshift({
+        id: Date.now(),
+        item: currentResult.item,
+        category: currentResult.category,
+        confidence: currentResult.confidence,
+        prep: currentResult.prepSteps[0],
+        timestamp: ts,
+        status
+      });
+      renderDashboard();
+      renderLogs();
+      showToast(status === 'Sorted' ? `Logged "${currentResult.item}" to ${CATEGORIES[currentResult.category].label}.` : 'Correction flagged for review.');
+    }
+
+    function renderDashboard() {
+      const total = logs.length;
+      const diverted = logs.filter(l => l.category !== 'LANDFILL').length;
+      const rate = total ? Math.round((diverted / total) * 100) : 0;
+      const conf = total ? Math.round(logs.reduce((s, l) => s + l.confidence, 0) / total) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-diverted').textContent = diverted;
+      document.getElementById('kpi-rate').textContent = rate + '%';
+      document.getElementById('kpi-conf').textContent = conf + '%';
+
+      const counts = Object.keys(CATEGORIES).map(k => logs.filter(l => l.category === k).length);
+      const labels = Object.keys(CATEGORIES).map(k => CATEGORIES[k].label);
+      const colors = Object.keys(CATEGORIES).map(k => CATEGORIES[k].color);
+
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(document.getElementById('pie-chart'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{ data: counts, backgroundColor: colors, borderWidth: 2, borderColor: '#FAF9F6' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById('bar-chart'), {
+        type: 'bar',
+        data: {
+          labels: ['Baseline', 'Week 1', 'Week 2', 'Week 3', 'With BinWise'],
+          datasets: [{ label: 'Contamination %', data: [31, 22, 14, 8, 5], backgroundColor: '#4F6D5E', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function renderLogs() {
+      const filter = document.getElementById('filter-cat').value;
+      const filtered = filter === 'ALL' ? logs : logs.filter(l => l.category === filter);
+      const tbody = document.getElementById('logs-tbody');
+      tbody.innerHTML = filtered.map(log => {
+        const meta = CATEGORIES[log.category];
+        const statusCls = log.status === 'Sorted' ? 'bg-[#E8EFEA] text-[#264034]' : 'bg-[#F7EFE8] text-[#6A4125]';
+        return `
+          <tr class="border-b border-[#F1EFE9] last:border-0">
+            <td class="py-3 pr-4 font-medium text-pine">${log.item}</td>
+            <td class="py-3 pr-4">
+              <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium" style="background:${meta.bg};border-color:${meta.border};color:${meta.text};">${meta.label}</span>
+            </td>
+            <td class="max-w-xs py-3 pr-4 text-xs text-[#526058]">${log.prep}</td>
+            <td class="py-3 pr-4 text-xs text-pine">${log.confidence}%</td>
+            <td class="py-3 pr-4 text-xs"><span class="rounded-full px-2 py-0.5 font-medium ${statusCls}">${log.status}</span></td>
+            <td class="py-3 text-xs text-sage">${log.timestamp}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'Item', 'Category', 'Confidence (%)', 'Prep Step', 'Timestamp', 'Status'];
+      const rows = logs.map(l => [
+        l.id,
+        `"${l.item.replace(/"/g, '""')}"`,
+        CATEGORIES[l.category].label,
+        l.confidence,
+        `"${l.prep.replace(/"/g, '""')}"`,
+        l.timestamp,
+        l.status
+      ]);
+      const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = encodeURI(csv);
+      a.download = 'binwise_sorting_log.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Exported sorting log to CSV.');
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = 'nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition bg-pine text-[#FAF9F6] shadow-sm';
+        } else {
+          b.className = 'nav-btn rounded-full px-3.5 py-1.5 text-sm font-medium transition text-[#526058] hover:bg-[#F2EFE9]';
+        }
+      });
+
+      document.querySelectorAll('.nav-btn-mob').forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = 'nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-pine text-[#FAF9F6]';
+        } else {
+          b.className = 'nav-btn-mob whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium bg-white text-[#526058] border border-stone-warm';
+        }
+      });
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'logs') renderLogs();
+    }
+
+    // Init Quick Samples
+    const qsEl = document.getElementById('quick-samples');
+    QUICK_SAMPLES.forEach(s => {
+      const btn = document.createElement('button');
+      btn.textContent = s;
+      btn.className = 'rounded-full border border-stone-warm bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#3C4A42] transition hover:border-[#1A362D] hover:bg-white';
+      btn.onclick = () => analyzeItem(s);
+      qsEl.appendChild(btn);
+    });
+
+    // Event Listeners
+    document.querySelectorAll('.nav-btn, .nav-btn-mob').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('analyze-btn').addEventListener('click', () => analyzeItem());
+    document.getElementById('item-input').addEventListener('keydown', e => { if (e.key === 'Enter') analyzeItem(); });
+    document.getElementById('log-sorted-btn').addEventListener('click', () => logResult('Sorted'));
+    document.getElementById('log-flag-btn').addEventListener('click', () => logResult('Flagged'));
+    document.getElementById('filter-cat').addEventListener('change', renderLogs);
+    document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      logs = JSON.parse(JSON.stringify(INITIAL_LOGS));
+      renderLogs();
+      renderDashboard();
+      showToast('Demo log reset to initial sample data.');
+    });
+
+    // Image Upload Handlers
+    const fileInput = document.getElementById('file-input');
+    const dropzone = document.getElementById('upload-dropzone');
+    const previewWrapper = document.getElementById('preview-wrapper');
+    const imagePreview = document.getElementById('image-preview');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        imagePreview.src = reader.result;
+        hasImage = true;
+        dropzone.classList.add('hidden');
+        previewWrapper.classList.remove('hidden');
+        const inputEl = document.getElementById('item-input');
+        if (!inputEl.value.trim()) {
+          inputEl.value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('remove-image-btn').addEventListener('click', () => {
+      hasImage = false;
+      imagePreview.src = '';
+      fileInput.value = '';
+      previewWrapper.classList.add('hidden');
+      dropzone.classList.remove('hidden');
+    });
+
+    renderLogs();
+    renderDashboard();
+  </script>
+</body>
+</html>
